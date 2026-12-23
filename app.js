@@ -987,48 +987,49 @@ async function subscribeData() {
   }
 }
 function setupFirebase() {
+  showAuth();
 
   if (
     !firebaseConfig.apiKey ||
     firebaseConfig.apiKey === 'SUA_API_KEY'
-  ) return;
+  ) {
+    showAuthError('A configuração do Firebase não foi encontrada.');
+    return;
+  }
 
   try {
-
     const app = initializeApp(firebaseConfig);
 
     auth = getAuth(app);
-
     db = getFirestore(app);
 
-    onAuthStateChanged(auth,u => {
+    onAuthStateChanged(auth, async currentUser => {
+      user = currentUser;
 
-      user = u;
-
-      if (u) {
-
+      if (currentUser) {
         firebaseReady = true;
+        showApp();
 
         $('#syncStatus').innerHTML =
           '<i style="background:#65a875"></i> Firebase conectado';
 
-        subscribeData();
+        await subscribeData();
 
       } else {
+        firebaseReady = false;
+        state = structuredClone(emptyState);
+
+        showAuth();
 
         $('#syncStatus').innerHTML =
           '<i></i> Aguardando login';
-
       }
-
     });
 
-  } catch(e) {
-
-    console.warn('Firebase não configurado:',e);
-
+  } catch (error) {
+    console.error('Erro ao iniciar Firebase:', error);
+    showAuthError('Não foi possível conectar ao Firebase. Verifique a configuração.');
   }
-
 }
 
 function subscribeData() {
