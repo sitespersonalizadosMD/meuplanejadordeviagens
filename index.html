@@ -16,6 +16,77 @@
 
 <body>
 
+  <!-- TELA DE AUTENTICAÇÃO -->
+<section class="auth-screen" id="authScreen">
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <strong>meu planejador</strong>
+        <small>DE VIAGENS</small>
+      </div>
+    </div>
+
+    <div class="auth-heading">
+      <span class="eyebrow">SUA PRÓXIMA AVENTURA</span>
+      <h1 id="authTitle">Bem-vindo de volta!</h1>
+      <p id="authDescription">
+        Entre na sua conta para organizar suas viagens.
+      </p>
+    </div>
+
+    <form id="authForm">
+
+      <div class="field">
+        <label for="authEmail">E-mail</label>
+        <input
+          id="authEmail"
+          type="email"
+          placeholder="seuemail@exemplo.com"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="authPassword">Senha</label>
+        <input
+          id="authPassword"
+          type="password"
+          placeholder="Digite sua senha"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        >
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <button type="submit" class="primary-btn auth-submit" id="authSubmit">
+        Entrar na minha conta
+      </button>
+
+    </form>
+
+    <button class="auth-link" id="forgotPassword" type="button">
+      Esqueci minha senha
+    </button>
+
+    <div class="auth-divider"></div>
+
+    <p class="auth-register">
+      Ainda não tem uma conta?
+      <button type="button" id="toggleAuth">Criar conta grátis</button>
+    </p>
+
+    <p class="auth-footer">
+      Suas viagens e informações ficam protegidas em sua conta.
+    </p>
+
+  </div>
+</section>
+
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
