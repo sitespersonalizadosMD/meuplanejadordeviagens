@@ -53,6 +53,109 @@ let activeView = 'overview';
 
 const $ = s => document.querySelector(s);
 
+let isRegistering = false;
+
+function showAuth() {
+  $('#authScreen').classList.add('active');
+  $('.app-shell').style.display = 'none';
+}
+
+function showApp() {
+  $('#authScreen').classList.remove('active');
+  $('.app-shell').style.display = '';
+}
+
+function showAuthError(message) {
+  const error = $('#authError');
+  error.textContent = message;
+  error.classList.add('active');
+}
+
+function clearAuthError() {
+  $('#authError').textContent = '';
+  $('#authError').classList.remove('active');
+}
+
+function translateAuthError(error) {
+  const messages = {
+    'auth/invalid-email': 'Informe um e-mail válido.',
+    'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',
+    'auth/wrong-password': 'Senha incorreta.',
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/email-already-in-use': 'Este e-mail já está cadastrado.',
+    'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco.',
+    'auth/network-request-failed': 'Falha de conexão. Verifique sua internet.'
+  };
+
+  return messages[error.code] || 'Não foi possível concluir. Tente novamente.';
+}
+
+$('#toggleAuth').addEventListener('click', () => {
+  isRegistering = !isRegistering;
+  clearAuthError();
+
+  $('#authTitle').textContent = isRegistering
+    ? 'Crie sua conta!'
+    : 'Bem-vindo de volta!';
+
+  $('#authDescription').textContent = isRegistering
+    ? 'Comece a organizar suas próximas viagens.'
+    : 'Entre na sua conta para organizar suas viagens.';
+
+  $('#authSubmit').textContent = isRegistering
+    ? 'Criar minha conta'
+    : 'Entrar na minha conta';
+
+  $('#toggleAuth').textContent = isRegistering
+    ? 'Já tenho uma conta'
+    : 'Criar conta grátis';
+
+  $('#forgotPassword').style.display = isRegistering
+    ? 'none'
+    : 'block';
+});
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearAuthError();
+
+  const email = $('#authEmail').value.trim();
+  const password = $('#authPassword').value;
+
+  $('#authSubmit').disabled = true;
+
+  try {
+    if (isRegistering) {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (error) {
+    showAuthError(translateAuthError(error));
+  } finally {
+    $('#authSubmit').disabled = false;
+  }
+});
+
+$('#forgotPassword').addEventListener('click', async () => {
+  clearAuthError();
+
+  const email = $('#authEmail').value.trim();
+
+  if (!email) {
+    showAuthError('Digite seu e-mail para receber o link de recuperação.');
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showAuthError('Enviamos um link de recuperação para seu e-mail.');
+  } catch (error) {
+    showAuthError(translateAuthError(error));
+  }
+});
+
 const $$ = s => [...document.querySelectorAll(s)];
 
 function toast(msg) {
@@ -833,32 +936,72 @@ $('#shareBtn').onclick = () => {
 $('#tripSwitcher').onclick = () =>
   toast('A seleção de múltiplas viagens será habilitada na próxima etapa.');
 
-async function persist(collectionName,item) {
-
+async function persist() {
   if (!firebaseReady || !user) return;
 
   try {
-
-    await addDoc(
-      collection(db,collectionName),
-      {
-        ...item,
-        tripId: state.trip.id,
-        ownerId: user.uid,
-        updatedAt: serverTimestamp()
-      }
+    const workspaceRef = doc(
+      db,
+      'users',
+      user.uid,
+      'workspace',
+      'current'
     );
 
-  } catch(err) {
+    await setDoc(workspaceRef, {
+      ...state,
+      updatedAt: serverTimestamp()
+    });
 
-    console.error(err);
-
-    toast('Não foi possível sincronizar. Seus dados locais continuam disponíveis.');
-
+  } catch (error) {
+    console.error('Erro ao salvar:', error);
+    toast('Não foi possível sincronizar os dados.');
   }
-
 }
 
+async function subscribeData() {
+  if (!user) return;
+
+  try {
+    const workspaceRef = doc(
+      db,
+      'users',
+      user.uid,
+      'workspace',
+      'current'
+    );
+
+    const snapshot = await getDoc(workspaceRef);
+
+    if (snapshot.exists()) {
+      const savedData = snapshot.data();
+
+      state = {
+        ...structuredClone(emptyState),
+        ...savedData,
+        trip: {
+          ...emptyState.trip,
+          ...(savedData.trip || {})
+        },
+        expenses: savedData.expenses || [],
+        activities: savedData.activities || [],
+        restaurants: savedData.restaurants || [],
+        tasks: savedData.tasks || [],
+        itineraries: savedData.itineraries || []
+      };
+
+    } else {
+      state = structuredClone(emptyState);
+      await persist();
+    }
+
+    render();
+
+  } catch (error) {
+    console.error('Erro ao carregar dados:', error);
+    toast('Não foi possível carregar seus dados.');
+  }
+}
 function setupFirebase() {
 
   if (
