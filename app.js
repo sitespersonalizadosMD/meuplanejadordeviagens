@@ -1032,17 +1032,6 @@ function setupFirebase() {
   }
 }
 
-function subscribeData() {
-
-  // Próxima etapa:
-  // leitura por tripId + controle de membros e permissões.
-
-  console.info(
-    'Firebase autenticado. A camada de leitura e compartilhamento será ativada na etapa de autenticação.'
-  );
-
-}
-
 render();
 
 setupFirebase();
