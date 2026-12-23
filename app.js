@@ -1032,6 +1032,4 @@ function setupFirebase() {
   }
 }
 
-render();
-
 setupFirebase();
