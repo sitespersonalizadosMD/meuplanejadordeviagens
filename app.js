@@ -27,193 +27,22 @@ const money = n =>
     currency: 'BRL'
   });
 
-const seed = {
-
+const emptyState = {
   trip: {
-    id: 'demo-gramado',
-    name: 'Gramado & Canela',
-    destination: 'Gramado, RS',
-    budget: 10385.28
+    id: 'my-trip',
+    name: 'Minha primeira viagem',
+    destination: '',
+    budget: 0
   },
 
-  expenses: [
-
-    {
-      id: 'e1',
-      name: 'Passagem aérea',
-      category: 'Transporte',
-      amount: 1958,
-      method: 'Cartão',
-      installments: 10,
-      paid: true
-    },
-
-    {
-      id: 'e2',
-      name: 'Hotel Buona Vitta Gramado Resort',
-      category: 'Hospedagem',
-      amount: 1390.32,
-      method: 'Cartão',
-      installments: 12,
-      paid: true
-    },
-
-    {
-      id: 'e3',
-      name: 'Prime Gourmet',
-      category: 'Alimentação',
-      amount: 200,
-      method: 'Cartão',
-      installments: 10,
-      paid: true
-    },
-
-    {
-      id: 'e4',
-      name: 'Passeios',
-      category: 'Passeios',
-      amount: 2308,
-      method: 'Dinheiro ou cartão',
-      installments: 0,
-      paid: true
-    },
-
-    {
-      id: 'e5',
-      name: 'Alimentação',
-      category: 'Alimentação',
-      amount: 1700,
-      method: 'Dinheiro ou cartão',
-      installments: 11,
-      paid: true
-    },
-
-    {
-      id: 'e6',
-      name: 'Estacionamento hotel',
-      category: 'Transporte',
-      amount: 225,
-      method: 'Dinheiro',
-      installments: 11,
-      paid: false
-    },
-
-    {
-      id: 'e7',
-      name: 'Carro alugado',
-      category: 'Transporte',
-      amount: 553.96,
-      method: 'Dinheiro',
-      installments: 0,
-      paid: false
-    },
-
-    {
-      id: 'e8',
-      name: 'Beleza Raquel e Matheus',
-      category: 'Pessoal',
-      amount: 850,
-      method: 'Dinheiro',
-      installments: 11,
-      paid: true
-    },
-
-    {
-      id: 'e9',
-      name: 'Roupas',
-      category: 'Compras',
-      amount: 1000,
-      method: 'Cartão',
-      installments: 11,
-      paid: true
-    },
-
-    {
-      id: 'e10',
-      name: 'Lembrancinhas',
-      category: 'Compras',
-      amount: 200,
-      method: 'Dinheiro',
-      installments: 11,
-      paid: true
-    }
-
-  ],
-
-  activities: [
-
-    ['NBA','Gramado',249,true,'Cartão',3],
-    ['Garden Park Gramado','Gramado',140,true,'Dinheiro',0],
-    ['Alpen Park Pacote','Canela',138,true,'Cartão',4],
-    ['Passeio avenida Borges de Medeiros','Gramado',0,true,'—',0],
-    ['Lago Negro + Pedalinho','Gramado',70,true,'Dinheiro',10],
-    ['Tour Pé da Cascata','Canela',700,true,'Cartão',6],
-    ['Catedral de Canela','Canela',0,true,'—',0],
-    ['Minimundo (Prime Gourmet)','Gramado',217,true,'Dinheiro',10],
-    ['Vinícola Jolimont (Prime Gourmet)','Canela',189,true,'Dinheiro',10],
-    ['Acqua Motion (Prime Gourmet)','Gramado',239,true,'Dinheiro',10],
-    ['Lumini','Gramado',150,false,'—',0],
-    ['Super Carros','Gramado',0,false,'—',0]
-
-  ].map((a,i) => ({
-
-    id: 'a' + i,
-    name: a[0],
-    city: a[1],
-    amount: a[2],
-    paid: a[3],
-    method: a[4],
-    installments: a[5]
-
-  })),
-
-  restaurants: [
-
-    ['Pizzaria Cara de Mau','Gramado',350,'Jantar / rodízio','Dinheiro',true],
-    ['Restaurante Bella Gramado','Gramado',100,'Almoço','Dinheiro',false],
-    ["Fondue Château d’ Geneve",'Gramado',200,'Fondue','Dinheiro',false],
-    ['Restaurante Vó Eli','Canela',100,'Almoço','Dinheiro',false],
-    ['Nostri Nonni','Gramado',200,'Jantar','Dinheiro',false],
-    ['Casa da Vó Ivone','Canela',0,'Almoço','—',true],
-    ['Johnny Rockets','Gramado',200,'Jantar','Cartão',false],
-    ['Acqua Motion - Almoço','Gramado',100,'Almoço','Dinheiro',false],
-    ['Royal Trudel','Gramado',30,'Lanche','Dinheiro',false],
-    ['Casa da Velha Bruxa','Gramado',60,'Lanche','Dinheiro',false],
-    ['Panini Sanduíche','Gramado',60,'Lanche','Dinheiro',false]
-
-  ].map((r,i) => ({
-
-    id: 'r' + i,
-    name: r[0],
-    city: r[1],
-    amount: r[2],
-    type: r[3],
-    method: r[4],
-    paid: r[5]
-
-  })),
-
-  tasks: [
-
-    ['Definir documentos da viagem','Documentos'],
-    ['Conferir reservas e vouchers','Organização'],
-    ['Separar roupas e calçados','Mala'],
-    ['Verificar documentos do carro','Transporte'],
-    ['Planejar dinheiro e cartões','Financeiro'],
-    ['Preparar itens pessoais','Mala']
-
-  ].map((t,i) => ({
-
-    id: 't' + i,
-    name: t[0],
-    group: t[1],
-    done: false
-
-  }))
-
+  expenses: [],
+  activities: [],
+  restaurants: [],
+  tasks: [],
+  itineraries: []
 };
 
-let state = structuredClone(seed);
+let state = structuredClone(emptyState);
 
 let db = null;
 let auth = null;
