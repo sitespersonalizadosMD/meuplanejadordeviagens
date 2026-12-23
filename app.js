@@ -88,7 +88,7 @@ function translateAuthError(error) {
     'auth/network-request-failed': 'Falha de conexão. Verifique sua internet.'
   };
 
-  return messages[error.code] || 'Não foi possível concluir. Tente novamente.';
+  return messages[error.code] || `Erro Firebase: ${error.code || error.message}`;
 }
 
 $('#toggleAuth').addEventListener('click', () => {
