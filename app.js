@@ -560,7 +560,7 @@ document.addEventListener('change',async e => {
 
       render();
 
-      await persist('tasks',x);
+      await persist();
 
     }
 
@@ -582,7 +582,7 @@ document.addEventListener('click',async e => {
 
       render();
 
-      await persist('expenses',x);
+      await persist();
 
     }
 
@@ -885,23 +885,7 @@ $('#itemForm').addEventListener('submit',async e => {
 
   closeForm();
 
-  await persist(
-
-    type === 'trip'
-      ? 'trip'
-      : type === 'task'
-      ? 'tasks'
-      : type === 'plan'
-      ? 'itineraries'
-      : type === 'activity'
-      ? 'activities'
-      : type === 'restaurant'
-      ? 'restaurants'
-      : 'expenses',
-
-    type === 'trip' ? state.trip : x
-
-  );
+ await persist();
 
   toast('Informação salva!');
 
